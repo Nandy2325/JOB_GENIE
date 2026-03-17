@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Matching Display</title>
+
+<style>
+
+/* ---------------- BODY ---------------- */
+body{
+  font-family: Arial, sans-serif;
+  background:#ffffff;
+  margin:0;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+main{ flex:1; }
+
+/* ---------------- HEADER ---------------- */
+h1{
+  text-align:center;
+  color:rgb(4,26,84);
+  margin-bottom:20px;
+}
+
+/* ---------------- LOGO ---------------- */
+.Logo img{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  border:3px solid rgb(4,26,84);
+  box-shadow:0 4px 8px rgba(0,0,0,0.3);
+  position:absolute;
+  top:20px;
+  left:60px;
+}
+
+/* ---------------- BACK ARROW ---------------- */
+.back-arrow{
+  position:absolute;
+  top:28px;
+  left:20px;
+  font-size:28px;
+  text-decoration:none;
+  color:black;
+  font-weight:bold;
+}
+
+.back-arrow:hover{
+  color:#444;
+}
+
+/* ---------------- FILTERS ---------------- */
+.filters-container{
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+  padding:15px;
+  margin-bottom:20px;
+  background:#ecf0f1;
+  border-radius:8px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.1);
+  align-items:flex-end;
+}
+
+.filter-group{ display:flex; flex-direction:column; }
+
+.filter-group label{
+  font-weight:bold;
+  margin-bottom:5px;
+  color:#34495e;
+  font-size:0.9em;
+}
+
+.filter-group select,
+.filter-group input{
+  padding:8px 12px;
+  border:1px solid #ccc;
+  border-radius:4px;
+  min-width:150px;
+}
+
+/* ---------------- JOB GRID ---------------- */
+#job-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:20px;
+}
+
+/* ---------------- JOB CARD ---------------- */
+.job-card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  border-left:5px solid rgb(4,26,84);
+  transition:0.2s;
+}
+
+.job-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 6px 15px rgba(0,0,0,0.15);
+}
+
+.job-title{ color:#2c3e50; font-size:1.4em; font-weight:bold; }
+
+.job-company{ color:#c8cb17; font-weight:bold; margin:5px 0 10px; }
+
+.job-details{
+  display:flex;
+  gap:20px;
+  margin:10px 0;
+  color:#7f8c8d;
+  font-size:0.9em;
+  flex-wrap:wrap;
+}
+
+.job-description{ color:#555; margin-top:10px; }
+
+.apply-button{
+  background:rgb(4,26,84);
+  color:white;
+  border:none;
+  padding:8px 15px;
+  border-radius:5px;
+  cursor:pointer;
+  font-weight:bold;
+  margin-top:15px;
+}
+
+.apply-button:hover{ background:#061a55; }
+
+/* ---------------- FOOTER ---------------- */
+footer{
+  background:#000;
+  color:#f0f0f0;
+  text-align:center;
+  padding:0.8rem;
+  font-size:0.8rem;
+  line-height:1.4;
+  width:100vw;
+  margin-left:-20px;
+  margin-right:-20px;
+  margin-top:auto;
+}
+
+footer span{ color:#ffd700; }
+
+</style>
+</head>
+
+<body>
+
+<!-- BACK ARROW -->
+<a href="/module4" class="back-arrow">←</a>
+
+<main>
+
+<h1>Job Matching Display</h1>
+
+<div class="Logo">
+<img src="{{ url_for('static', filename='images/JD1.jpg') }}" alt="logo">
+</div>
+
+<div class="filters-container">
+
+  <div class="filter-group">
+    <label>Location</label>
+    <select id="location-filter" onchange="filterJobs()"></select>
+  </div>
+
+  <div class="filter-group">
+    <label>Role</label>
+    <select id="role-filter" onchange="filterJobs()"></select>
+  </div>
+
+  <div class="filter-group">
+    <label>Minimum Salary (₹)</label>
+    <input type="number" id="salary-filter" value="0" min="0" oninput="filterJobs()">
+  </div>
+
+</div>
+
+<h3 id="job-count"></h3>
+
+<div id="job-list"></div>
+
+</main>
+
+<footer>
+© 2025 <span>Job Genie</span> — Powered by Job Genie <br>
+Contact: contact@jobgenie.com | Phone: +91-00000-00000 <br>
+About: Smart paths to your dream job, guided by AI and built by us.
+</footer>
+
+<script>
+
+/* ---------------- LOAD JOBS ---------------- */
+
+let jobData = [];
+
+async function loadJobs(){
+
+  const response = await fetch("/jobs");
+  const data = await response.json();
+
+  jobData = data.map(job => ({
+    id: job.job_id,
+    title: job.role,
+    role: job.role,
+    company: job.company,
+    location: job.location,
+    salary_raw: job.salary_raw,
+    salary_num: job.salary_num,
+    description: job.skills
+  }));
+
+  populateFilters();
+  filterJobs();
+}
+
+/* ---------------- UNIQUE VALUES ---------------- */
+
+function getUniqueValues(data,key){
+  const values = data.map(job=>job[key]);
+  return ["All",...new Set(values)];
+}
+
+/* ---------------- POPULATE FILTERS ---------------- */
+
+function populateFilters(){
+
+  const locationSelect=document.getElementById("location-filter");
+  const roleSelect=document.getElementById("role-filter");
+
+  locationSelect.innerHTML="";
+  roleSelect.innerHTML="";
+
+  const locations=getUniqueValues(jobData,"location");
+  const roles=getUniqueValues(jobData,"role");
+
+  locations.forEach(loc=>{
+    const option=document.createElement("option");
+    option.value=loc;
+    option.textContent=loc;
+    locationSelect.appendChild(option);
+  });
+
+  roles.forEach(role=>{
+    const option=document.createElement("option");
+    option.value=role;
+    option.textContent=role;
+    roleSelect.appendChild(option);
+  });
+}
+
+/* ---------------- FILTER JOBS ---------------- */
+
+function filterJobs(){
+
+  const locationFilter=document.getElementById("location-filter").value;
+  const roleFilter=document.getElementById("role-filter").value;
+  const minSalary=parseInt(document.getElementById("salary-filter").value)||0;
+
+  const filteredJobs=jobData.filter(job=>{
+    const locationMatch=locationFilter==="All"||job.location===locationFilter;
+    const roleMatch=roleFilter==="All"||job.role===roleFilter;
+    const salaryMatch=job.salary_num >= minSalary;
+    return locationMatch && roleMatch && salaryMatch;
+  });
+
+  renderJobs(filteredJobs);
+}
+
+/* ---------------- RENDER JOBS ---------------- */
+
+function renderJobs(jobs){
+
+  const container=document.getElementById("job-list");
+  container.innerHTML="";
+
+  document.getElementById("job-count").textContent =
+    `Found ${jobs.length} Matched Jobs`;
+
+  if(jobs.length===0){
+    container.innerHTML =
+      '<p style="grid-column:1/-1;text-align:center;padding:40px;color:#95a5a6;font-style:italic;">No jobs match your current filter selection.</p>';
+    return;
+  }
+
+  jobs.forEach(job => {
+
+    const card = `
+      <div class="job-card">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="job-title">${job.title}</div>
+
+          <span style="background:#e6f9ec;color:#1e7e34;font-size:12px;font-weight:bold;padding:4px 10px;border-radius:20px;">
+            ${job.salary_raw}
+          </span>
+        </div>
+
+        <div class="job-company">${job.company}</div>
+
+        <div class="job-details">
+          <span>📍 ${job.location}</span>
+          <span>💼 ${job.role}</span>
+        </div>
+
+        <div class="job-description">${job.description}</div>
+
+        <button class="apply-button"
+        onclick="applyJob('${job.id}', '${job.title}', '${job.company}')">
+        Apply Now
+        </button>
+
+      </div>
+    `;
+
+    container.insertAdjacentHTML("beforeend", card);
+  });
+}
+
+/* ---------------- APPLY JOB ---------------- */
+
+function applyJob(jobId, role, company){
+
+  fetch("/apply",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ job_id:jobId, role:role, company:company })
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    alert(data.message);
+  })
+  .catch(err=>console.error("Apply error:",err));
+}
+
+/* ---------------- INIT ---------------- */
+
+window.onload=loadJobs;
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Finder – Job Listings</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='joblist.css') }}">
+
+<style>
+
+/* BACK ARROW */
+.back-arrow{
+  position:absolute;
+  top:25px;
+  left:20px;
+  font-size:28px;
+  text-decoration:none;
+  color:black;
+  font-weight:bold;
+}
+
+.back-arrow:hover{
+  color:#444;
+}
+
+</style>
+
+</head>
+<body>
+
+<!-- BACK ARROW -->
+<a href="/module3" class="back-arrow">←</a>
+
+<div class="container">
+
+<h1 class="title">Job Genie – Explore Job Opportunities</h1>
+
+<p class="subtitle">
+Search and explore job opportunities that match your career goals
+</p>
+
+<div class="Logo">
+<img src="{{ url_for('static', filename='images/JD1.jpg') }}" alt="logo">
+</div>
+
+<!-- Search + Filters -->
+<div class="filters">
+
+<input
+type="text"
+id="searchInput"
+placeholder="Search job role (Developer, Designer...)"
+>
+
+<select id="locationFilter">
+<option value="">All Locations</option>
+<option>Remote</option>
+<option>Chennai</option>
+<option>Bangalore</option>
+<option>Hyderabad</option>
+</select>
+
+<select id="typeFilter">
+<option value="">All Job Types</option>
+<option>Full-Time</option>
+<option>Part-Time</option>
+<option>Internship</option>
+</select>
+
+<button id="searchBtn">Search</button>
+
+</div>
+
+<!-- Job Cards Render Here -->
+<div id="jobList" class="job-list"></div>
+
+<!-- Pagination -->
+<div class="pagination">
+<button id="prevBtn" class="page-btn">Previous</button>
+<span id="pageNumber"></span>
+<button id="nextBtn" class="page-btn">Next</button>
+</div>
+
+</div>
+
+<!-- Footer -->
+<footer>
+© 2025 <span>Job Genie</span> — Powered by Job Genie <br>
+Contact: contact@jobgenie.com | Phone: +91-00000-00000 <br>
+About: Smart paths to your dream job, guided by AI and built by us.
+</footer>
+
+<!-- JavaScript Logic -->
+<script>
+
+let allJobs = [];
+let filteredJobs = [];
+let currentPage = 1;
+const jobsPerPage = 5;
+
+/* FETCH JOBS */
+fetch("/jobs")
+  .then(response => response.json())
+  .then(data => {
+
+    console.log("Jobs received:", data);
+
+    allJobs = data;
+    filteredJobs = data;
+
+    renderJobs();
+
+  })
+  .catch(error => console.log("Error:", error));
+
+
+/* RENDER JOBS */
+function renderJobs(){
+
+  const jobList = document.getElementById("jobList");
+  jobList.innerHTML = "";
+
+  if(filteredJobs.length === 0){
+    jobList.innerHTML = "<p>No jobs found</p>";
+    return;
+  }
+
+  const start = (currentPage - 1) * jobsPerPage;
+  const end = start + jobsPerPage;
+
+  const jobsToShow = filteredJobs.slice(start, end);
+
+  jobsToShow.forEach(job => {
+
+    const card = document.createElement("div");
+    card.className = "job-card";
+
+    card.innerHTML = `
+      <h3>${job.role}</h3>
+      <p><strong>${job.company}</strong> — ${job.location}</p>
+      <p>${job.salary_raw}</p>
+      <p>${job.skills}</p>
+
+      <button class="apply-btn"
+      onclick="applyJob('${job.job_id}','${job.role}','${job.company}')">
+      Apply Now
+      </button>
+    `;
+
+    jobList.appendChild(card);
+
+  });
+
+  document.getElementById("pageNumber").textContent =
+  `Page ${currentPage}`;
+
+}
+
+
+/* SEARCH */
+document.getElementById("searchBtn").addEventListener("click", () => {
+
+  const query = document.getElementById("searchInput").value.toLowerCase();
+  const location = document.getElementById("locationFilter").value.toLowerCase();
+  const type = document.getElementById("typeFilter").value.toLowerCase();
+
+  filteredJobs = allJobs.filter(job =>
+
+    job.role.toLowerCase().includes(query) &&
+    (location === "" || job.location.toLowerCase() === location) &&
+    (type === "" || job.type.toLowerCase() === type)
+
+  );
+
+  currentPage = 1;
+
+  renderJobs();
+
+});
+
+
+/* PAGINATION */
+document.getElementById("prevBtn").addEventListener("click", () => {
+
+  if(currentPage > 1){
+    currentPage--;
+    renderJobs();
+  }
+
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+
+  if(currentPage * jobsPerPage < filteredJobs.length){
+    currentPage++;
+    renderJobs();
+  }
+
+});
+
+
+/* APPLY JOB */
+function applyJob(jobId, role, company){
+
+  fetch("/apply", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      job_id:jobId,
+      role:role,
+      company:company
+    })
+  })
+
+  .then(res=>res.json())
+  .then(data=>{
+    alert(data.message);
+  })
+
+}
+
+</script>
+
+</body>
+</html>

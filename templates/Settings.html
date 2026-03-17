@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - Job Genie</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: rgba(4,26,84,0.9);
+  margin: 0;
+}
+
+/* HEADER */
+header {
+  background: #0f172a;
+  color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* CLOSE BUTTON */
+.close-btn {
+  font-size: 22px;
+  cursor: pointer;
+  background: white;
+  color: #0f172a;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 5px;
+}
+
+/* SETTINGS BOX */
+.container {
+  max-width: 600px;
+  margin: 40px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+label { display: block; margin-top: 15px; }
+input { width: 100%; padding: 10px; margin-top: 5px; }
+button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.signout { background: #ef4444; margin-top: 30px; width: 100%; }
+
+/* CHATBOT TOGGLE BUTTON */
+.chatbot-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #ffd700;
+  border: none;
+  border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 9999;
+  font-size: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: wave 2s infinite;
+}
+
+/* Waving animation */
+@keyframes wave {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(15deg); }
+  40% { transform: rotate(-10deg); }
+  60% { transform: rotate(15deg); }
+  80% { transform: rotate(-5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* CHATBOT WINDOW */
+.chatbot-container {
+  position: fixed;
+  bottom: 100px;
+  right: 20px;
+  width: 320px;
+  max-height: 450px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.chatbot-header {
+  background: #0f172a;
+  color: #ffd700;
+  padding: 10px;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chatbot-body {
+  padding: 10px;
+  flex: 1;
+  overflow-y: auto;
+  font-size: 14px;
+}
+
+.message {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  max-width: 80%;
+}
+.genie-msg {
+  background: #0f172a;
+  color: #ffd700;
+  align-self: flex-start;
+}
+.user-msg {
+  background: #2563eb;
+  color: white;
+  align-self: flex-end;
+}
+
+.chatbot-input {
+  display: flex;
+  border-top: 1px solid #ddd;
+}
+.chatbot-input input {
+  flex: 1;
+  border: none;
+  padding: 10px;
+  font-size: 14px;
+}
+.chatbot-input button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2 style="color: #ffd700;">Account Settings</h2>
+  <button class="close-btn" onclick="goBack()">❌</button>
+</header>
+
+<div class="container">
+  <h3>Update Profile</h3>
+  <label>Full Name</label>
+  <input type="text" placeholder="Enter your name">
+  <label>Email</label>
+  <input type="email" placeholder="Enter email">
+  <label>Password</label>
+  <input type="password" placeholder="Change password">
+  <button>Save Changes</button>
+  <hr>
+  <h3>Preferences</h3>
+  <label><input type="checkbox"> Email Notifications</label>
+  <label><input type="checkbox"> Job Alerts</label>
+  <button class="signout" onclick="signOut()">Sign Out</button>
+</div>
+
+<!-- Genie Toggle Button -->
+<button class="chatbot-toggle" onclick="toggleChat()">🧞</button>
+
+<!-- Chatbot Window -->
+<div class="chatbot-container" id="chatbot">
+  <div class="chatbot-header">
+    Genie Help
+    <span style="cursor:pointer;" onclick="toggleChat()">❌</span>
+  </div>
+  <div class="chatbot-body" id="chatbot-body">
+    <div class="message genie-msg"><b>Genie:</b> Hi there! How can I help you today?</div>
+  </div>
+  <div class="chatbot-input">
+    <input type="text" id="chatbot-input" placeholder="Type your question...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+function signOut(){
+  alert("You have been signed out");
+  window.location.href="login.html";
+}
+function goBack(){
+  window.location.href="dashboard.html";
+}
+
+/* CHATBOT FUNCTIONS */
+function toggleChat() {
+  const chat = document.getElementById("chatbot");
+  chat.style.display = (chat.style.display === "flex") ? "none" : "flex";
+}
+
+function sendMessage() {
+  const input = document.getElementById("chatbot-input");
+  const body = document.getElementById("chatbot-body");
+  if(input.value.trim() !== "") {
+    // User message
+    const userMsg = document.createElement("div");
+    userMsg.className = "message user-msg";
+    userMsg.innerHTML = `<b>You:</b> ${input.value}`;
+    body.appendChild(userMsg);
+
+    // Genie reply
+    const genieMsg = document.createElement("div");
+    genieMsg.className = "message genie-msg";
+    genieMsg.innerHTML = `<b>Genie:</b> I’ll help you with "${input.value}"`;
+    body.appendChild(genieMsg);
+
+    input.value = "";
+    body.scrollTop = body.scrollHeight;
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JOB GENIE - Sign In</title>
+
+  <!-- Import your CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+</head>
+<body>  
+
+  <!-- Logo -->
+  <img src="{{ url_for('static', filename='images/JG.jpg') }}" 
+       alt="Logo" 
+       style="margin-left: 20px; margin-top: 10px; width:400px; height:auto">
+
+  <!-- Sign In Form -->
+  <form action="/module3" method="post">
+
+    <!-- Username -->
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" placeholder="Enter your username" required>
+    </div>
+
+    <!-- Phone Number -->
+    <div class="form-group">
+      <label for="phone">Phone Number</label>
+      <input type="number" id="phone" name="phone" placeholder="Enter your phone number" required>
+    </div>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="Enter your email" required>
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Create a password" required>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" class="signin-btn">Sign In</button>
+
+    <p class="login-link">
+      Already have an account? 
+      <a href="/login">Login</a>
+    </p>
+
+    <!-- SSO SECTION -->
+    <div style="text-align:center;margin-top:20px;">
+      <p>OR</p>
+
+      <button type="button"
+      onclick="window.location.href='/google-login'"
+      style="display:flex;align-items:center;justify-content:center;
+      gap:10px;border:1px solid #ccc;padding:10px;border-radius:6px;
+      background:white;cursor:pointer;width:100%;font-weight:bold;">
+
+      <img src="https://developers.google.com/identity/images/g-logo.png" width="20">
+      Continue with Google
+
+      </button>
+    </div>
+
+  </form>
+
+</body>
+</html>

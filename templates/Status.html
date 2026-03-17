@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Application Status</title>
+<style>
+/* (your existing CSS unchanged) */
+body { 
+  font-family: Arial; 
+  background:#f9fafb; 
+  margin:0; 
+  display:flex; 
+  flex-direction:column; 
+  min-height:100vh; 
+}
+.logo-area { display:flex; align-items:center; padding:15px 20px; }
+.logo { height:60px; width:60px; border-radius:50%; margin-right:10px; }
+.logo-text { color:#ffd700; font-size:22px; font-weight:bold; margin:0; }
+h2 { color:#0f172a; padding:0 20px; }
+.status-card { background:white; padding:20px; margin:15px 20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+.status-card h3 { margin:0; color:#2563eb; }
+.status { font-size:14px; margin-top:5px; }
+footer { background:#0f172a; color:white; text-align:center; padding:15px; font-size:14px; margin-top:auto; }
+footer span { color:#ffd700; }
+</style>
+</head>
+<body>
+
+<!-- Logo at top-left with text -->
+<div class="logo-area">
+  <img src="{{ url_for('static', filename='images/JD1.jpg') }}" class="logo" alt="Job Genie Logo">
+  <h2 class="logo-text">JOB GENIE</h2>
+</div>
+
+<h2>Application Status</h2>
+
+<!-- Dynamic container -->
+<div id="statusContainer"></div>
+
+<!-- Footer -->
+<footer>
+  © 2025 <span>Job Genie</span> — Powered by Job Genie <br>
+  Contact: contact@jobgenie.com | Phone: +91-00000-00000 <br>
+  About: Smart paths to your dream job.
+</footer>
+
+<script>
+async function loadApplications(){
+  try {
+    const response = await fetch("/applications");
+    const apps = await response.json();
+
+    const container = document.getElementById("statusContainer");
+    container.innerHTML = "";
+
+    if(apps.length === 0){
+      container.innerHTML = "<p style='padding:20px;color:#777;'>No applications yet.</p>";
+      return;
+    }
+
+    apps.forEach(app => {
+      const card = document.createElement("div");
+      card.className = "status-card";
+      card.innerHTML = `
+        <h3>${app.role} – ${app.company}</h3>
+        <p class="status">Status: ${app.status}</p>
+      `;
+      container.appendChild(card);
+    });
+  } catch(err){
+    console.error("Error loading applications:", err);
+  }
+}
+
+window.onload = loadApplications;
+</script>
+
+</body>
+</html>

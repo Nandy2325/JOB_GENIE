@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Genie Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='dshbrd.css') }}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="logo-area">
+    <img src="{{ url_for('static', filename='images/JD1.jpg') }}" alt="Job Genie Logo" class="logo">
+    <h2 style="color:#ffd700;">JOB GENIE</h2>
+  </div>
+
+  <div class="nav-right">
+    <div class="user-greet">Hello, {{ username }} 👋</div>
+    <div class="notification-center">
+      <button class="bell-icon" onclick="toggleDropdown()">🔔 <span id="badge">0</span></button>
+      <div class="dropdown" id="dropdown">
+        <h4>Notifications</h4>
+        <p>No new notifications</p>
+        <button class="clear-btn" onclick="clearNotifications()">Clear All</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- DASHBOARD -->
+<div class="dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a class="active" style="color: rgb(4, 26, 84); font-weight: bold; font-size: 22px;">🏠 Dashboard</a>
+    <a href="/module4">🤖 AI Job Match</a>
+    <a href="/module6">🔍 Search Jobs</a>
+    <a href="/status">📊 Application Status</a>
+    <a href="/messages">💬 Messages</a>
+    <a href="/settings">⚙ Settings</a>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <h2>Career Feed</h2>
+    <div class="job-grid">
+      <div class="job-card">
+        <h3>Tech Solutions</h3>
+        <p>Frontend Developer • Remote • Full-time</p>
+      </div>
+      <div class="job-card">
+        <h3>Pixel Labs</h3>
+        <p>UI/UX Designer • Bangalore • Hybrid</p>
+      </div>
+      <div class="job-card">
+        <h3>NextGen Pvt Ltd</h3>
+        <p>Software Engineer • Chennai • On-site</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="card">
+      <h3>Your Profile</h3>
+      <img id="profileImage" class="profile-img" src="{{ url_for('static', filename='images/dummy.jpeg') }}">
+      <input type="file" id="uploadPic">
+      <h3>{{ username }}</h3>
+      <p>{{ bio }}</p>
+    </div>
+
+    <div class="card">
+      <h3>💡 Daily Job Tip</h3>
+      <p>Update your profile and skills regularly to improve recruiter visibility.</p>
+    </div>
+
+    <div class="card">
+      <h3>Your Skills</h3>
+      <label>HTML</label>
+      <div class="progress"><div class="bar html"></div></div>
+      <label>CSS</label>
+      <div class="progress"><div class="bar css"></div></div>
+      <label>JavaScript</label>
+      <div class="progress"><div class="bar js"></div></div>
+    </div>
+  </aside>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  © 2025 <span>Job Genie</span> — Powered by Job Genie <br>
+  Contact: contact@jobgenie.com | Phone: +91-00000-00000 <br>
+  About: Smart paths to your dream job.
+</footer>
+
+<script>
+/* PROFILE IMAGE UPLOAD */
+const uploadPic = document.getElementById("uploadPic");
+const profileImage = document.getElementById("profileImage");
+
+uploadPic.addEventListener("change",function(){
+  const file = this.files[0];
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(e){
+      profileImage.src = e.target.result;
+    }
+    reader.readAsDataURL(file);
+  }
+});
+
+/* NOTIFICATION FUNCTIONS */
+function toggleDropdown(){
+  const dropdown = document.getElementById("dropdown");
+  dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+}
+
+function clearNotifications(){
+  const dropdown = document.getElementById("dropdown");
+  dropdown.innerHTML = "<h4>Notifications</h4><p>No new notifications</p>";
+  document.getElementById("badge").style.display = "none";
+}
+
+/* LOAD NOTIFICATIONS FROM BACKEND */
+async function loadNotifications(){
+  try {
+    const response = await fetch("/notifications");
+    const notes = await response.json();
+    const dropdown = document.getElementById("dropdown");
+    dropdown.innerHTML = "<h4>Notifications</h4>";
+
+    if(notes.length === 0){
+      dropdown.innerHTML += "<p>No new notifications</p>";
+      document.getElementById("badge").style.display = "none";
+      return;
+    }
+
+    notes.forEach(note => {
+      const div = document.createElement("div");
+      div.className = "notification";
+      div.innerHTML = `<p>${note.message}</p><span class="time">${note.time}</span>`;
+      dropdown.appendChild(div);
+    });
+
+    const badge = document.getElementById("badge");
+    badge.style.display = "inline";
+    badge.textContent = notes.length;
+  } catch(err){
+    console.error("Error loading notifications:", err);
+  }
+}
+
+/* AUTO REFRESH NOTIFICATIONS */
+window.onload = () => {
+  loadNotifications();
+  setInterval(loadNotifications, 10000); // refresh every 10s
+};
+</script>
+
+</body>
+</html>

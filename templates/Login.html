@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JOB GENIE - Login</title>
+
+  <!-- Import CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+</head>
+<body>
+
+  <!-- Logo -->
+  <img src="{{ url_for('static', filename='images/JG.jpg') }}" 
+       alt="Logo" 
+       style="margin-left: 20px; margin-top: 10px; width:400px; height:auto">
+
+  <!-- Login Form -->
+  <form action="/module3" method="post">
+
+    <h2 style="text-align:center;">Login</h2>
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="Enter your email" required>
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter your password" required>
+    </div>
+
+    <!-- Login Button -->
+    <button type="submit" class="signin-btn">Login</button>
+
+    <p class="login-link">
+      Don't have an account? 
+      <a href="/module2">Sign In</a>
+    </p>
+
+    <!-- GOOGLE SSO -->
+    <div style="text-align:center;margin-top:20px;">
+      <p>OR</p>
+
+      <button type="button"
+        onclick="window.location.href='/google-login'"
+        style="display:flex;
+               align-items:center;
+               justify-content:center;
+               gap:10px;
+               border:1px solid #ccc;
+               padding:10px;
+               border-radius:6px;
+               background:white;
+               cursor:pointer;
+               width:100%;
+               font-weight:bold;">
+
+        <img src="https://developers.google.com/identity/images/g-logo.png" width="20">
+        Continue with Google
+
+      </button>
+    </div>
+
+  </form>
+
+</body>
+</html>

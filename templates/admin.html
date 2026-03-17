@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin – Manage Applications</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#f3f4f6;
+  margin:0;
+  padding:0;
+}
+header {
+  background:#011957;
+  color:white;
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+header h1 { margin:0; font-size:20px; }
+header .admin-info { font-size:14px; }
+
+.container {
+  display:flex;
+  min-height:100vh;
+}
+.sidebar {
+  width:220px;
+  background:#1e293b;
+  color:white;
+  padding:20px;
+}
+.sidebar h3 { margin-top:0; }
+.sidebar a {
+  display:block;
+  color:#cbd5e1;
+  text-decoration:none;
+  padding:8px 0;
+}
+.sidebar a:hover { color:#fff; }
+
+.main {
+  flex:1;
+  padding:20px;
+}
+h2 { color:#0f172a; margin-top:0; }
+
+.app-card {
+  background:white;
+  padding:15px;
+  margin:15px 0;
+  border-radius:8px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+.app-card h3 { margin:0; color:#2563eb; }
+.status { font-size:14px; margin:5px 0; }
+select { padding:5px; margin-right:10px; }
+button {
+  background:#011957;
+  color:white;
+  border:none;
+  padding:6px 12px;
+  border-radius:5px;
+  cursor:pointer;
+}
+button:hover { background:#061a55; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Job Genie Admin Panel</h1>
+  <div class="admin-info">Logged in as: Admin</div>
+</header>
+
+<div class="container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h3>Navigation</h3>
+    <a href="/admin">📋 Applications</a>
+    <a href="/jobs">💼 Jobs</a>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <h2>Manage Applications</h2>
+    <div id="appContainer"></div>
+  </main>
+</div>
+
+<script>
+async function loadApplications(){
+  const response = await fetch("/applications");
+  const apps = await response.json();
+  const container = document.getElementById("appContainer");
+  container.innerHTML = "";
+
+  if(apps.length === 0){
+    container.innerHTML = "<p>No applications yet.</p>";
+    return;
+  }
+
+  apps.forEach(app => {
+    const card = document.createElement("div");
+    card.className = "app-card";
+    card.innerHTML = `
+      <h3>${app.role} – ${app.company}</h3>
+      <p><b>Applicant:</b> ${app.applicant || "N/A"}</p>
+      <p class="status">Current Status: ${app.status}</p>
+      <select id="status-${app.job_id}">
+        <option value="Submitted">Submitted</option>
+        <option value="Under Review">Under Review</option>
+        <option value="Interview Scheduled">Interview Scheduled</option>
+        <option value="Rejected">Rejected</option>
+        <option value="Offer">Offer</option>
+      </select>
+      <button onclick="updateStatus('${app.job_id}')">Update</button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+async function updateStatus(jobId){
+  const newStatus = document.getElementById("status-" + jobId).value;
+  const response = await fetch("/update_status", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobId, status: newStatus })
+  });
+  const data = await response.json();
+  alert(data.message);
+  loadApplications(); // reload to show updated status
+}
+
+window.onload = loadApplications;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,253 @@
+body{
+margin:0;
+font-family:Arial;
+background:#f4f6fb;
+}
+
+
+/* NAVBAR */
+
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#0a2a66;
+color:white;
+padding:15px 25px;
+}
+
+.logo-area{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.logo{
+width:70px;
+  height:70px;
+border-radius: 70%;
+}
+
+.nav-right{
+display:flex;
+align-items:center;
+gap:20px;
+}
+
+
+/* NOTIFICATIONS */
+
+.notification-center{
+position:relative;
+}
+
+.bell-icon{
+background:none;
+border:none;
+font-size:22px;
+cursor:pointer;
+color:white;
+position:relative;
+}
+
+#badge{
+background:red;
+color:white;
+font-size:12px;
+padding:2px 6px;
+border-radius:50%;
+position:absolute;
+top:-5px;
+right:-10px;
+}
+
+.dropdown{
+display:none;
+position:absolute;
+right:0;
+top:40px;
+width:260px;
+background:white;
+border-radius:8px;
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+padding:15px;
+z-index:100;
+color:black;
+}
+
+.notification{
+padding:8px 0;
+border-bottom:1px solid #eee;
+}
+
+.notification p{
+margin:0;
+font-size:14px;
+}
+
+.time{
+font-size:12px;
+color:gray;
+}
+
+.clear-btn{
+margin-top:10px;
+background:#2563eb;
+color:white;
+border:none;
+padding:6px 10px;
+border-radius:5px;
+cursor:pointer;
+}
+
+
+/* DASHBOARD */
+
+.dashboard{
+display:grid;
+grid-template-columns:220px 1fr 300px;
+gap:20px;
+padding:20px;
+}
+
+
+/* SIDEBAR */
+
+.sidebar{
+background:white;
+padding:20px;
+border-radius:10px;
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+.sidebar a{
+text-decoration:none;
+padding:10px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.sidebar a:hover{
+background:#eef2ff;
+}
+
+.active{
+background:#dde5ff;
+}
+
+
+/* JOB GRID */
+
+.job-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.job-card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.05);
+}
+
+.job-card button{
+background:#2563eb;
+color:white;
+border:none;
+padding:8px 14px;
+border-radius:6px;
+cursor:pointer;
+margin-top:10px;
+}
+
+
+/* RIGHT PANEL */
+
+.right-panel{
+display:flex;
+flex-direction:column;
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.05);
+}
+
+
+/* PROFILE */
+
+.profile-img{
+width:80px;
+height:80px;
+border-radius:50%;
+object-fit:cover;
+margin:10px 0;
+}
+
+
+/* SKILLS */
+
+.progress{
+background:#eee;
+height:8px;
+border-radius:5px;
+margin-bottom:10px;
+}
+
+.bar{
+height:8px;
+border-radius:5px;
+}
+
+.html{width:90%;background:#ff5733;}
+.css{width:80%;background:#264de4;}
+.js{width:70%;background:#f7df1e;}
+
+
+/* STATS */
+
+.stats{
+display:flex;
+justify-content:space-between;
+margin:6px 0;
+}
+
+
+/* FOOTER */
+
+footer{
+text-align:center;
+padding:20px;
+background:#0a2a66;
+color:white;
+margin-top:20px;
+}
+footer span {
+  color:#ffd700; /* gold accent */
+}
+
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+.dashboard{
+grid-template-columns:1fr;
+}
+
+.sidebar{
+flex-direction:row;
+overflow:auto;
+}
+
+.right-panel{
+order:-1;
+}
+
+}

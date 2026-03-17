@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Resume</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+html, body {
+  height:100%;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family:'Inter',sans-serif;
+
+  /* Job Genie Theme Background */
+  background:linear-gradient(
+      rgba(4,26,84,0.85),
+      rgba(4,26,84,0.85)
+    ),
+    url("./JD1.jpg");
+
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+
+/* BACK ARROW - CLEAN HEADER STYLE */
+.back-arrow{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  width:40px;
+  height:40px;
+
+  background:#041a54;
+  color:#ffd700;
+
+  font-size:20px;
+  font-weight:bold;
+
+  border-radius:50%;
+  text-decoration:none;
+
+  box-shadow:0 4px 10px rgba(0,0,0,0.25);
+
+  transition:all 0.25s ease;
+}
+
+.back-arrow:hover{
+  background:#ffd700;
+  color:#041a54;
+  transform:scale(1.08);
+}
+
+/* Card styling */
+.card{
+  box-shadow:0 10px 20px rgba(0,0,0,0.25);
+  border-radius:12px;
+}
+
+/* Upload box hover */
+.border-dashed:hover{
+  background:#eef2ff;
+  border-color:rgb(4,26,84);
+}
+
+/* Button styling */
+button{
+  transition:all 0.3s ease;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 15px rgba(0,0,0,0.2);
+}
+
+/* Footer */
+footer{
+  background:#000;
+  color:#f0f0f0;
+  text-align:center;
+  padding:0.8rem;
+  font-size:0.8rem;
+  line-height:1.4;
+  width:100%;
+  margin-top:auto;
+}
+
+footer span{
+  color:#ffd700;
+}
+</style>
+</head>
+
+<body class="bg-gray-50">
+
+<div class="container mx-auto p-8">
+  <div class="flex items-center gap-4 mb-6">
+
+  <a href="/module3" class="back-arrow">←</a>
+
+  <img 
+  src="{{ url_for('static', filename='images/JD1.jpg') }}"
+  alt="Job Genie Logo"
+  class="w-14 h-14 rounded-full border-2 border-yellow-400 shadow-lg"
+  >
+
+  <h1 class="text-3xl font-bold text-yellow-400">
+    Upload Resume
+  </h1>
+
+</div>
+
+  <!-- Upload Section -->
+  <div class="card bg-white p-6 md:p-10 rounded-xl shadow-2xl mb-10">
+    <input type="file" id="resume-file" class="mb-4 border p-2 rounded">
+    <p id="file-name-display" class="text-gray-600 mb-4">No file chosen</p>
+    <button id="parse-button" disabled
+      class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700">
+      Parse Resume
+    </button>
+    <div id="loader" class="hidden mt-4 text-indigo-600">Parsing resume...</div>
+  </div>
+
+  <!-- Parsed Results -->
+  <div id="parsing-results"
+    class="hidden card bg-white p-6 md:p-10 rounded-xl shadow-2xl mb-10">
+  </div>
+
+  <!-- Job Results -->
+  <div id="job-results"
+    class="hidden card bg-white p-6 md:p-10 rounded-xl shadow-2xl mb-10">
+  </div>
+</div>
+
+<footer class="text-center py-6 bg-gray-800 text-white">
+  © 2025 <span class="text-yellow-400">Job Genie</span> — Powered by Job Genie <br>
+  Contact: contact@jobgenie.com | Phone: +91-00000-00000 <br>
+  About: Smart paths to your dream job, guided by AI.
+</footer>
+
+<script>
+/* FILE UPLOAD DISPLAY */
+const handleFileUpload = (event) => {
+  const file = event.target.files[0];
+  const fileDisplay = document.getElementById("file-name-display");
+  const parseButton = document.getElementById("parse-button");
+  if(file){
+    fileDisplay.textContent = file.name;
+    parseButton.disabled = false;
+  }
+}
+
+/* DISPLAY PARSED RESULT */
+function displayResult(data){
+  const resultsDiv = document.getElementById("parsing-results");
+  let skillsHtml = data.skills.map(skill =>
+    `<span class="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full mr-2 mb-2">${skill}</span>`
+  ).join("");
+  resultsDiv.innerHTML = `
+    <h3 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-2">Parsed Resume</h3>
+    <p><b>Name:</b> Candidate</p>
+    <h4 class="text-xl font-semibold text-gray-800 mt-6 mb-3">Skills</h4>
+    <div class="flex flex-wrap">${skillsHtml}</div>
+  `;
+  resultsDiv.classList.remove("hidden");
+  showJobs(data.jobs);
+}
+
+/* SHOW MATCHED JOBS */
+function showJobs(jobs){
+  const jobBox = document.getElementById("job-results");
+  if(jobs.length === 0){
+    jobBox.innerHTML = `
+      <h3 class="text-2xl font-bold mb-4">Relevant Openings: 0</h3>
+      <p class="text-gray-600">No jobs matched your skills yet.</p>
+    `;
+  } else {
+    let jobCards = jobs.slice(0,5).map(job => `
+      <div class="border rounded-xl p-5 mb-4 shadow hover:shadow-lg transition">
+        <div class="flex justify-between items-center mb-2">
+          <h4 class="text-lg font-bold text-indigo-700">${job.role}</h4>
+          <span class="bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full">
+            ${job.salary_raw || "Salary Not Listed"}
+          </span>
+        </div>
+        <p class="text-gray-700 font-medium">${job.company}</p>
+        <p class="text-gray-500 text-sm mb-2">${job.location}</p>
+        <p class="text-sm text-gray-600 mb-3"><b>Skills:</b> ${job.skills}</p>
+        <button onclick="applyJob('${job.role}', '${job.company}')"
+          class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700">
+          Apply
+        </button>
+      </div>
+    `).join("");
+    jobBox.innerHTML = `
+      <h3 class="text-2xl font-bold mb-6">Relevant Openings: ${jobs.length}</h3>
+      ${jobCards}
+      <div class="text-center mt-6">
+        <button onclick="window.location.href='/module5'"
+          class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-indigo-700">
+          View All Jobs
+        </button>
+      </div>
+    `;
+  }
+  jobBox.classList.remove("hidden");
+}
+
+/* APPLY JOB FUNCTION */
+function applyJob(role, company){
+  fetch("/apply", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role: role, company: company })
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert(data.message);
+    addNotification(`Application submitted for ${role} at ${company}`);
+  })
+  .catch(err => console.error("Apply error:", err));
+}
+
+/* NOTIFICATION HELPER */
+function addNotification(text){
+  const dropdown = document.getElementById("dropdown");
+  if(dropdown){
+    const notif = document.createElement("div");
+    notif.className = "notification";
+    notif.innerHTML = `<p>${text}</p><span class="time">just now</span>`;
+    dropdown.appendChild(notif);
+    const badge = document.getElementById("badge");
+    if(badge){
+      badge.style.display = "inline";
+      badge.textContent = parseInt(badge.textContent || "0") + 1;
+    }
+  }
+}
+
+/* CONNECT TO FLASK BACKEND */
+const startParsing = async () => {
+  const fileInput = document.getElementById("resume-file").files[0];
+  if(!fileInput){ alert("Please upload resume first"); return; }
+  const loader = document.getElementById("loader");
+  const parseButton = document.getElementById("parse-button");
+  loader.classList.remove("hidden");
+  parseButton.disabled = true;
+  const formData = new FormData();
+  formData.append("resume", fileInput);
+  try{
+    const response = await fetch("/upload",{ method:"POST", body:formData });
+    const data = await response.json();
+    loader.classList.add("hidden");
+    parseButton.disabled = false;
+    displayResult({ skills: data.skills_detected, jobs: data.matched_jobs });
+  } catch(error){
+    loader.classList.add("hidden");
+    parseButton.disabled = false;
+    alert("Error connecting to backend");
+    console.error(error);
+  }
+}
+
+/* EVENT LISTENERS */
+window.onload = () => {
+  document.getElementById("resume-file").addEventListener("change",handleFileUpload);
+  document.getElementById("parse-button").addEventListener("click",startParsing);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Messages - Job Genie</title>
+
+<style>
+
+/* BODY */
+
+body{
+margin:0;
+font-family:Arial;
+background:#0f172a;
+}
+
+/* HEADER */
+
+header{
+background:rgba(4,26,84,0.9);;
+color:white;
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.back{
+background:white;
+border:none;
+padding:6px 12px;
+border-radius:5px;
+cursor:pointer;
+}
+
+/* MAIN CONTAINER */
+
+.container{
+display:flex;
+height:92vh;
+}
+
+/* CHAT LIST */
+
+.chat-list{
+width:30%;
+background:white;
+border-right:1px solid #ddd;
+overflow-y:auto;
+}
+
+.chat-user{
+padding:15px;
+border-bottom:1px solid #eee;
+cursor:pointer;
+}
+
+.chat-user:hover{
+background:#f1f5f9;
+}
+
+/* CHAT AREA */
+
+.chat-area{
+flex:1;
+display:flex;
+flex-direction:column;
+background:#e2e8f0;
+}
+
+/* CHAT HEADER */
+
+.chat-header{
+background:#1e293b;
+color:white;
+padding:12px 20px;
+font-weight:bold;
+}
+
+/* MESSAGE AREA */
+
+.messages{
+flex:1;
+padding:20px;
+overflow-y:auto;
+}
+
+/* MESSAGE BUBBLES */
+
+.message{
+padding:10px 15px;
+margin:8px 0;
+border-radius:15px;
+max-width:60%;
+font-size:14px;
+}
+
+.user{
+background:#2563eb;
+color:white;
+margin-left:auto;
+}
+
+.recruiter{
+background:white;
+}
+
+/* INPUT AREA */
+
+.input-area{
+display:flex;
+padding:10px;
+background:white;
+border-top:1px solid #ddd;
+}
+
+.input-area input{
+flex:1;
+padding:10px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.input-area button{
+margin-left:10px;
+padding:10px 15px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width:768px){
+
+.container{
+flex-direction:column;
+}
+
+.chat-list{
+width:100%;
+height:200px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h2 style="color: #ffd700;">Messages</h2>
+
+<button class="back" onclick="window.location.href='MODULE3_3.1.html'">← Dashboard</button>
+
+</header>
+
+<div class="container">
+
+<!-- CHAT LIST -->
+
+<div class="chat-list">
+
+<div class="chat-user" onclick="openChat('Tech Solutions')">
+<b>Tech Solutions</b>
+<p>Frontend Developer Role</p>
+</div>
+
+<div class="chat-user" onclick="openChat('Pixel Labs')">
+<b>Pixel Labs</b>
+<p>UI/UX Interview Discussion</p>
+</div>
+
+<div class="chat-user" onclick="openChat('NextGen Pvt Ltd')">
+<b>NextGen Pvt Ltd</b>
+<p>Software Engineer Opportunity</p>
+</div>
+
+</div>
+
+<!-- CHAT AREA -->
+
+<div class="chat-area">
+
+<div class="chat-header" id="chatTitle">
+Select a conversation
+</div>
+
+<div class="messages" id="messages"></div>
+
+<div class="input-area">
+
+<input 
+type="text" 
+id="msgInput" 
+placeholder="Type a message..."
+onkeypress="enterSend(event)"
+>
+
+<button onclick="sendMessage()">Send</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* CHAT DATABASE */
+
+let chats={
+"Tech Solutions":[
+{type:"recruiter",text:"Hello, we reviewed your resume."}
+],
+
+"Pixel Labs":[
+{type:"recruiter",text:"Your interview is scheduled tomorrow."}
+],
+
+"NextGen Pvt Ltd":[
+{type:"recruiter",text:"We have a Software Engineer opening."}
+]
+};
+
+let currentChat="";
+
+/* OPEN CHAT */
+
+function openChat(company){
+
+currentChat=company;
+
+document.getElementById("chatTitle").innerText=company;
+
+const box=document.getElementById("messages");
+
+box.innerHTML="";
+
+chats[company].forEach(msg=>{
+
+addMessage(msg.text,msg.type);
+
+});
+
+}
+
+/* ADD MESSAGE */
+
+function addMessage(text,type){
+
+const box=document.getElementById("messages");
+
+const div=document.createElement("div");
+
+div.className="message "+type;
+
+div.innerText=text;
+
+box.appendChild(div);
+
+box.scrollTop=box.scrollHeight;
+
+}
+
+/* SEND MESSAGE */
+
+function sendMessage(){
+
+const input=document.getElementById("msgInput");
+
+const text=input.value.trim();
+
+if(text=="" || currentChat=="") return;
+
+addMessage(text,"user");
+
+input.value="";
+
+/* AUTO REPLY */
+
+setTimeout(()=>{
+
+addMessage("Thank you for your message. Our recruiter will respond soon.","recruiter");
+
+},1000);
+
+}
+
+/* ENTER KEY SEND */
+
+function enterSend(e){
+
+if(e.key==="Enter"){
+
+sendMessage();
+
+}
+
+}
+
+/* BACK BUTTON */
+
+function goBack(){
+
+window.location.href="dashboard.html";
+
+}
+
+</script>
+
+</body>
+</html>
